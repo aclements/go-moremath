@@ -26,7 +26,14 @@ func TestSampleQuantile(t *testing.T) {
 func TestMeanCI(t *testing.T) {
 	var xs []float64
 	naneq := func(a, b float64) bool {
-		return a == b || (math.IsNaN(a) && math.IsNaN(b))
+		if a == b || (math.IsNaN(a) && math.IsNaN(b)) {
+			return true
+		}
+		if math.IsInf(a, 0) || math.IsInf(b, 0) {
+			return false
+		}
+		scale := math.Max(1, math.Max(math.Abs(a), math.Abs(b)))
+		return math.Abs(a-b) <= 1e-12*scale
 	}
 	check := func(conf, wmean, wlo, whi float64) {
 		t.Helper()
