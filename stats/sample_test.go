@@ -52,3 +52,33 @@ func TestMeanCI(t *testing.T) {
 	check(0.95, math.NaN(), math.NaN(), math.NaN())
 	check(1, math.NaN(), math.NaN(), math.NaN())
 }
+
+func TestSampleMeansWithZeroWeights(t *testing.T) {
+	tests := []struct {
+		name    string
+		sample  Sample
+		mean    float64
+		geoMean float64
+	}{
+		{"leading zero", Sample{Xs: []float64{99, 1, 9}, Weights: []float64{0, 2, 2}}, 5, 3},
+		{"zero-weight non-finite values", Sample{
+			Xs:      []float64{1, math.NaN(), 9, math.Inf(1)},
+			Weights: []float64{2, 0, 2, 0},
+		}, 5, 3},
+		{"zero-weight nonpositive value", Sample{Xs: []float64{4, 0}, Weights: []float64{1, 0}}, 4, 4},
+		{"all zero weights", Sample{Xs: []float64{1, 9}, Weights: []float64{0, 0}}, math.NaN(), math.NaN()},
+		{"no zero weights", Sample{Xs: []float64{1, 16}, Weights: []float64{3, 1}}, 4.75, 2},
+	}
+	check := func(t *testing.T, name string, got, want float64) {
+		t.Helper()
+		if !(math.IsNaN(got) && math.IsNaN(want)) && !(math.Abs(got-want) < 1e-14) {
+			t.Errorf("%s() = %g, want %g", name, got, want)
+		}
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			check(t, "Mean", tt.sample.Mean(), tt.mean)
+			check(t, "GeoMean", tt.sample.GeoMean(), tt.geoMean)
+		})
+	}
+}

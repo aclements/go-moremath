@@ -123,7 +123,7 @@ func Mean(xs []float64) float64 {
 	return m
 }
 
-// Mean returns the arithmetic mean of the Sample.
+// Mean returns the arithmetic mean of the Sample, ignoring zero weights.
 func (s Sample) Mean() float64 {
 	if len(s.Xs) == 0 || s.Weights == nil {
 		return Mean(s.Xs)
@@ -135,8 +135,14 @@ func (s Sample) Mean() float64 {
 		//   m_i = (1 - w_i/wsum_i) * m_(i-1) + (w_i/wsum_i) * x_i
 		//       = m_(i-1) + (x_i - m_(i-1)) * (w_i/wsum_i)
 		w := s.Weights[i]
+		if w == 0 {
+			continue
+		}
 		wsum += w
 		m += (x - m) * w / wsum
+	}
+	if wsum == 0 {
+		return math.NaN()
 	}
 	return m
 }
@@ -192,8 +198,8 @@ func GeoMean(xs []float64) float64 {
 	return math.Exp(m)
 }
 
-// GeoMean returns the geometric mean of the Sample. All samples
-// values must be positive.
+// GeoMean returns the geometric mean of the Sample, ignoring zero weights.
+// All values with nonzero weights must be positive.
 func (s Sample) GeoMean() float64 {
 	if len(s.Xs) == 0 || s.Weights == nil {
 		return GeoMean(s.Xs)
@@ -202,9 +208,15 @@ func (s Sample) GeoMean() float64 {
 	m, wsum := 0.0, 0.0
 	for i, x := range s.Xs {
 		w := s.Weights[i]
+		if w == 0 {
+			continue
+		}
 		wsum += w
 		lx := math.Log(x)
 		m += (lx - m) * w / wsum
+	}
+	if wsum == 0 {
+		return math.NaN()
 	}
 	return math.Exp(m)
 }
