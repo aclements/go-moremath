@@ -78,3 +78,12 @@ func TestMannWhitneyUTest(t *testing.T) {
 	check3(l1, l1, 125000, 0.5000436801680628, 1, 0.5000436801680628)
 	check3(l1, l3, 134845, 0.0019351907119808942, 0.0038703814239617884, 0.9980659818257166)
 }
+
+func TestMannWhitneyUTestNaN(t *testing.T) {
+	valid, invalid := []float64{1, 2}, []float64{3, nan, 4}
+	for _, pair := range [][2][]float64{{invalid, valid}, {valid, invalid}, {invalid, invalid}} {
+		if got, err := MannWhitneyUTest(pair[0], pair[1], LocationDiffers); got != nil || err != ErrSampleNaN {
+			t.Errorf("MannWhitneyUTest(%v, %v) = %v, %v, want nil and an error", pair[0], pair[1], got, err)
+		}
+	}
+}

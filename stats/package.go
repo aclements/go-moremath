@@ -21,5 +21,6 @@ var nan = math.NaN()
 // TODO: Put all errors in the same place and maybe unify them.
 
 var (
+	ErrSampleNaN    = errors.New("sample contains NaN")
 	ErrSamplesEqual = errors.New("all samples are equal")
 )
