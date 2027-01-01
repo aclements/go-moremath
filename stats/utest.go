@@ -111,7 +111,8 @@ var MannWhitneyTiesExactLimit = 25
 // approximation uses both the tie correction and the continuity
 // correction.
 //
-// This can fail with ErrSampleSize if either sample is empty or
+// This can fail with ErrSampleSize if either sample is empty,
+// ErrSampleNaN if either sample contains NaN, or
 // ErrSamplesEqual if all sample values are equal.
 //
 // This is also known as a Mann-Whitney-Wilcoxon test and is
@@ -135,6 +136,11 @@ func MannWhitneyUTest(x1, x2 []float64, alt LocationHypothesis) (*MannWhitneyUTe
 	x2 = append([]float64(nil), x2...)
 	sort.Float64s(x1)
 	sort.Float64s(x2)
+	// Float64s sorts NaNs first. They have no rank and cannot even
+	// compare equal to themselves in the tie loop below.
+	if math.IsNaN(x1[0]) || math.IsNaN(x2[0]) {
+		return nil, ErrSampleNaN
+	}
 	merged, labels := labeledMerge(x1, x2)
 
 	R1 := 0.0
